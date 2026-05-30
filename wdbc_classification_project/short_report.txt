@@ -1,0 +1,101 @@
+WDBC Classification — Short Report
+==================================
+
+1. Which classifiers did you test?
+----------------------------------
+I tested four different classifiers from scikit-learn:
+  - Support Vector Machine (SVM)
+  - Decision Tree
+  - K-Nearest Neighbors (KNN)
+  - Random Forest
+
+All four were trained on the same 80/20 train-test split with the same
+random seed (42), so the comparison is fair. I also applied
+StandardScaler to the features first, because SVM and KNN both rely
+on distance calculations and would be unfairly affected if some
+features (like "mean area") had much larger numeric ranges than others.
+
+
+2. Which classifier gave the best accuracy?
+-------------------------------------------
+SVM gave the best accuracy at 0.9825 (98.25 %).
+
+The full ranking on the test set was:
+  SVM           : 0.9825
+  KNN           : 0.9561
+  Random Forest : 0.9561
+  Decision Tree : 0.9123
+
+I was a bit surprised that Random Forest didn't beat SVM, because
+Random Forest usually does very well on tabular data. I think SVM
+performed better here because the dataset is fairly small (569 samples)
+and the classes are roughly linearly separable after scaling, which is
+exactly the kind of situation SVM is good at.
+
+
+3. What does the confusion matrix show?
+---------------------------------------
+The confusion matrix of the best model (SVM) on the test set of 114
+samples looked like this:
+
+                     Predicted
+                 malignant   benign
+   Actual
+   malignant       41          1     <-  only 1 cancer case missed
+   benign           1         71     <-  only 1 healthy patient flagged
+
+So out of 114 patients in the test set:
+  - 41 malignant cases were correctly identified (true negatives)
+  - 71 benign cases were correctly identified (true positives)
+  - 1 malignant case was wrongly predicted as benign (false negative)
+  - 1 benign case was wrongly predicted as malignant (false positive)
+
+In total, only 2 mistakes out of 114, which matches the 98.25 %
+accuracy.
+
+
+4. Was the model good at predicting both classes?
+--------------------------------------------------
+Yes, the model was good at predicting both classes. Precision and
+recall were both 0.9861 for the benign class, which means the model
+was equally careful about not making false positives and not missing
+real benign cases.
+
+The most important number in a medical context is actually the
+false negative count — these are the cases where the model says
+"no cancer" but the patient actually has cancer. In this run there
+was only 1 false negative out of 42 malignant cases, which is a
+recall of about 0.976 for the malignant class. That's good, but in a
+real-world medical setting we would probably want to push this even
+higher (closer to 100 %), even if it meant accepting more false
+positives.
+
+
+5. Why is documentation important in an open-source ML project?
+---------------------------------------------------------------
+Documentation is important for several reasons:
+
+  - Other people need to be able to install and run the project
+    without having to read the source code first. A clear README
+    with installation steps and a requirements.txt file makes this
+    possible.
+
+  - Machine learning results depend on small details like the
+    random seed, the train-test split, whether features were
+    scaled, and which version of scikit-learn was used. Without
+    documentation, no one else can reproduce the same numbers,
+    and "reproducibility" is one of the main things that makes
+    a study trustworthy.
+
+  - In open-source projects, the original author is usually not
+    available to answer questions. Good documentation acts like
+    a guide so that future contributors (or even me, six months
+    from now) can understand the choices that were made and why.
+
+  - A short report like this one helps explain not just *what*
+    the code does, but *why* certain decisions were made, which
+    is something that comments alone cannot fully cover.
+
+In short, the code is only half of an open-source project. The other
+half is documentation that lets other people trust it, use it,
+reproduce it, and build on it.
